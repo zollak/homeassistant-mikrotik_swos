@@ -449,7 +449,8 @@ async def async_setup_entry(
     wanted_uids = {e.unique_id for e in entities}
     registry = er.async_get(hass)
     for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if reg_entry.unique_id not in wanted_uids:
+        # Only our own domain: the switch and update platforms clean up their own entries.
+        if reg_entry.domain == "sensor" and reg_entry.unique_id not in wanted_uids:
             registry.async_remove(reg_entry.entity_id)
 
     async_add_entities(entities)

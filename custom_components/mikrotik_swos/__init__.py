@@ -6,11 +6,18 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_ENABLE_ERRORS, CONF_ENABLE_STATS, CONF_VERIFY_SSL, DEFAULT_PORT, DOMAIN
-from .coordinator import SwosCoordinator
+from .const import (
+    CONF_CHECK_FIRMWARE,
+    CONF_ENABLE_ERRORS,
+    CONF_ENABLE_STATS,
+    CONF_VERIFY_SSL,
+    DEFAULT_PORT,
+    DOMAIN,
+)
+from .coordinator import SwosCoordinator, SwosFirmwareCoordinator
 from .swos_api import SwosApi
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH, Platform.UPDATE]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -26,6 +33,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     coordinator = SwosCoordinator(hass, api)
     await coordinator.async_config_entry_first_refresh()
+
+    # Optional, read-only check of MikroTik's upgrade server (on by default). It runs in the
+    # background so a slow or missing internet connection never delays or fails setup.
+    coordinator.firmware = None
+    if entry.options.get(CONF_CHECK_FIRMWARE, entry.data.get(CONF_CHECK_FIRMWARE, True)):
+        coordinator.firmware = SwosFirmwareCoordinator(hass, coordinator)
+        entry.async_create_background_task(
+            hass, coordinator.firmware.async_refresh(), f"{DOMAIN}_firmware_first_check"
+        )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

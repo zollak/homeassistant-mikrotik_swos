@@ -48,6 +48,8 @@ Provides system monitoring, SFP+ diagnostics, per-port traffic statistics, per-p
   - PoE states: powered_on, disabled, waiting_for_load, overload, short_circuit, etc.
 - **Port control** (optional): a switch entity per port to **enable/disable** the port
   (writes the SwOS link configuration). Off by default; enable the "Port control" group.
+- **Firmware update check** (optional, on by default): an update entity shows when MikroTik
+  publishes a newer SwOS for the model, with the changelog. Read-only, no install button.
 - Config flow UI with connection validation
 - Re-authentication flow (password change without removing the integration)
 - HTTP Digest authentication (SwOS native)
@@ -109,6 +111,7 @@ Board temperature and uptime are always included. Toggle the optional groups:
 | Per-port traffic statistics | off | RX/TX bytes and packets per selected port |
 | Per-port error counters | off | FCS / alignment / runts / oversized / collision counters per selected port |
 | Port control | off | A **switch** per port to enable/disable it (writes the SwOS link config) |
+| Check for firmware updates | on | An **update** entity: newest SwOS for this model from `upgrade.mikrotik.com`, checked once a day (the only internet request the integration makes) |
 
 **Step 3 — Ports** (shown only if traffic statistics or error counters are enabled)
 
@@ -208,6 +211,13 @@ The integration communicates with the SwOS web interface using HTTP Digest authe
 - `/poe.b` — per-port PoE status and power metrics (PoE switches only)
 
 No SSH, SNMP, or RouterOS API is used — SwOS does not support them.
+
+The firmware update check (optional) does not touch the switch. SwOS itself never checks for
+updates: its Upgrade tab is JavaScript that runs in your browser and asks MikroTik's upgrade
+server. The integration makes the same request once a day from Home Assistant:
+`https://upgrade.mikrotik.com/swos/<model>.LATEST` (model slug as the web UI builds it, e.g.
+`css326`), falling back to `/swos2/<model>/LATEST`, and the changelog from
+`/swos/<version>/CHANGELOG`. It never downloads or installs firmware.
 
 ## Example use cases
 
