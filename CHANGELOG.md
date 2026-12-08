@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0] - 2026-12-08
+
+### Added
+- **Firmware update entity** (`update.<switch>_firmware`): shows when MikroTik publishes a newer
+  SwOS for the switch model, with the changelog as release notes. Read-only: it never downloads or
+  installs firmware, upgrading stays a manual step in the SwOS web UI (Upgrade tab). It asks
+  `upgrade.mikrotik.com` once a day, the same request the SwOS web UI makes from your browser.
+  On by default; switch it off with the new "Check for firmware updates" option. Models the
+  upgrade server does not list (e.g. SwOS Lite models) show the latest version as unknown.
+
+### Fixed
+- The sensor platform's stale-entity cleanup did not filter by domain: on every setup it removed
+  the **port control switch** entries from the entity registry (the switch platform re-created
+  them right after) and would have removed the new update entity the same way. The cleanup now
+  only touches sensors.
+
 ## [0.3.3] - 2026-11-08
 
 ### Fixed

@@ -19,6 +19,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_CHECK_FIRMWARE,
     CONF_ENABLE_ERRORS,
     CONF_ENABLE_POE,
     CONF_ENABLE_PORT_CONTROL,
@@ -70,6 +71,7 @@ def _groups_schema(defaults: Mapping[str, Any]) -> vol.Schema:
             vol.Optional(CONF_ENABLE_STATS, default=defaults.get(CONF_ENABLE_STATS, False)): bool,
             vol.Optional(CONF_ENABLE_ERRORS, default=defaults.get(CONF_ENABLE_ERRORS, False)): bool,
             vol.Optional(CONF_ENABLE_PORT_CONTROL, default=defaults.get(CONF_ENABLE_PORT_CONTROL, False)): bool,
+            vol.Optional(CONF_CHECK_FIRMWARE, default=defaults.get(CONF_CHECK_FIRMWARE, True)): bool,
         }
     )
 
