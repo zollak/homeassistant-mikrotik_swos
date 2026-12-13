@@ -24,6 +24,8 @@ _LOGGER = logging.getLogger(__name__)
 
 UPGRADE_BASE = "https://upgrade.mikrotik.com"
 _VERSION_RE = re.compile(r"^\d+(\.\d+)*$")
+# Model families whose upgrade-server slug carries the variant letters (see firmware_slug).
+_VARIANT_SLUG_FAMILIES = {"css318"}
 
 
 @dataclass
@@ -39,7 +41,16 @@ def firmware_slug(model: str) -> str | None:
     model = (model or "").strip()
     if not model:
         return None
-    slug = model.replace("CRS", "CSS").split("-")[0].strip().lower()
+    parts = model.replace("CRS", "CSS").split("-")
+    slug = parts[0].strip().lower()
+    if slug in _VARIANT_SLUG_FAMILIES and len(parts) > 1:
+        # The 318 family is listed per variant: the letters of the second part of the
+        # board name are appended (CSS318-16G-2S+ -> css318g, CRS318-16P-2S+ -> css318p,
+        # CRS318-1Fi-15Fr-2S-OUT -> css318fi). Measured on upgrade.mikrotik.com 2026-12-13:
+        # /swos/css318.LATEST is 404, the three variant slugs answer 200 (issue #13).
+        suffix = re.sub(r"[^a-z]", "", parts[1].lower())
+        if suffix:
+            slug += suffix
     return slug or None
 
 
