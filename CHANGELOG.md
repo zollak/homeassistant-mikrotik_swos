@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1] - 2026-12-14
+
+### Fixed
+- **Firmware update entity showed `unknown` on the CSS318 / CRS318 family** (#13). The upgrade
+  server lists this family per variant (`css318g`, `css318p`, `css318fi`), not as `css318`, which
+  answers 404. The model slug now carries the letters of the board name's second part for this
+  family: `CSS318-16G-2S+` -> `css318g`, `CRS318-16P-2S+` -> `css318p`,
+  `CRS318-1Fi-15Fr-2S-OUT` -> `css318fi`. Other models are unchanged.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

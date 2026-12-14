@@ -25,6 +25,15 @@ def test_slug_like_the_web_ui():
     assert fw.firmware_slug("") is None
 
 
+def test_slug_318_family_carries_the_variant():
+    # issue #13; slugs measured on upgrade.mikrotik.com 2026-12-13 (css318 itself is 404)
+    assert fw.firmware_slug("CSS318-16G-2S+") == "css318g"
+    assert fw.firmware_slug("CRS318-16P-2S+") == "css318p"
+    assert fw.firmware_slug("CRS318-1Fi-15Fr-2S-OUT") == "css318fi"
+    assert fw.firmware_slug("CSS318") == "css318"  # no variant part: unchanged
+    assert fw.firmware_slug("CRS310-1G-5S-4S+") == "css310"  # other families unchanged
+
+
 def test_parse_latest_drops_build():
     assert fw.parse_latest("2.20.1796297227\n") == ("2.20", "1796297227")
     assert fw.parse_latest("2.20") == ("2.20", None)
