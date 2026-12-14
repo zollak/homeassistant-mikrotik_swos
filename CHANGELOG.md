@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.1] - unreleased
+## [0.4.1] - 2026-12-14
 
 ### Fixed
 - **Firmware update entity showed `unknown` on the CSS318 / CRS318 family** (#13). The upgrade
